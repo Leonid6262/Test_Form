@@ -1,0 +1,13 @@
+[Bb]in/
+[Oo]bj/
+.vs/
+*.user
+*.userosscache
+*.sln.docstates
+*.suo
+*.cache
+*.log
+*.Publish.xml
+TestResults/
+Thumbs.db
+Desktop.ini
