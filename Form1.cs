@@ -1,3 +1,4 @@
+using System;
 using System.Drawing.Text;
 using System.IO.Ports;
 using System.Management;
@@ -20,7 +21,8 @@ namespace Test_Form
         List<string[]> rows = new();
         Label lblSum0, lblSum1, lblFors;
         RadioButton rbSum0, rbSum1;
-        CheckBox chkFors;
+        //CheckBox chkFors;
+        bool chkFors = false;
         Label lblPwmWidth, lblPwmPause, lblCtrlDuration;
         Label valPwmWidth, valPwmPause, valCtrlDuration;
         Label lbl2Sum;      
@@ -28,11 +30,13 @@ namespace Test_Form
         Label lblStart, lblStop;
         RadioButton rbStart, rbStop;
         TextBox emp;
-
+        bool sum0_is_used = true;
+        bool sum1_is_used = false;
         enum BRIDGE { SUM, FORS, PWM, STATE }
+        enum Boards { name, sum, fors, pwm }
         enum SUM { SUM0, SUM1, _2SUM }
         enum FORS { NO_FORS, WITH_FORS }
-        enum M_PWM { _10_10_333, _10_70_3222, _25_25_333, _25_75_3222, _25_75_0_3, _25_50_500_2 }
+        enum M_PWM { _10_10_333, _10_70_3222, _25_25_333, _25_75_3222, _25_50_500_2, _25_75_0_3 }
         enum M_STATE { STOP, WORK }
         public Form1()
         {
@@ -57,10 +61,12 @@ namespace Test_Form
                 Size = new Size(ClientSize.Width, 40)
             };
             Controls.Add(panel1);
+
             sep = (int)Math.Round(panel1.Height / 10f, MidpointRounding.AwayFromZero);
             H_El = (int)Math.Round(panel1.Height * 0.8f, MidpointRounding.AwayFromZero);
             fontPanel_1 = new Font(monoFont.Families[0], panel1.Height * 0.60f, GraphicsUnit.Pixel);
             fontPanel_2 = new Font(monoFont.Families[0], panel1.Height * 0.45f, GraphicsUnit.Pixel);
+
             b_select = new Button
             {
                 Text = "CONNECT",
@@ -114,7 +120,7 @@ namespace Test_Form
             int y = panel1.Bottom + sep;
 
             lblSum0 = new Label { Text = "SUM0", Font = fontPanel_2, AutoSize = true };
-            lblSum0.Location = new Point(x, y);
+            lblSum0.Location = new Point(x, y);            
             Controls.Add(lblSum0);
 
             rbSum0 = new RadioButton { Text = "", AutoSize = true, Checked = true };
@@ -157,15 +163,15 @@ namespace Test_Form
             lbl2Sum.Location = lblSum0.Location;
             Controls.Add(lbl2Sum);
 
-            x = rbSum1.Right + sep;
+            x = rbSum1.Right + (2 * sep);
 
-            lblFors = new Label { Text = "FORS", Font = fontPanel_2, AutoSize = true };
+            lblFors = new Label { Text = "No FORS", Font = fontPanel_2, AutoSize = true, ForeColor = Color.DimGray };            
             lblFors.Location = new Point(x, y);
             Controls.Add(lblFors);
 
-            chkFors = new CheckBox { Text = "", AutoSize = true, Enabled = false };
-            chkFors.Location = new Point(lblFors.Right + 4, y + (lblFors.PreferredHeight - chkFors.PreferredSize.Height) / 2);
-            Controls.Add(chkFors);
+            //chkFors = new CheckBox { Text = "", AutoSize = true, Enabled = false };
+            //chkFors.Location = new Point(lblFors.Right + 4, y + (lblFors.PreferredHeight - chkFors.PreferredSize.Height) / 2);
+            //Controls.Add(chkFors);
 
             string[] pwmCaptions = {"PWM Puls width","PWM Puls pause","CP duration"};
             Label[] pwmLabels = new Label[pwmCaptions.Length];
@@ -235,7 +241,7 @@ namespace Test_Form
                 string[] p = lines[n].Split(new[] { ',', ' ', '\t' }, StringSplitOptions.RemoveEmptyEntries);
                 if (p.Length == 0) continue;
                 rows.Add(p);
-                Conf_Boards.Items.Add(p[0]);
+                Conf_Boards.Items.Add(p[(int)Boards.name]);
             }
             Conf_Boards.SelectionChangeCommitted += Conf_Boards_SelectionChangeCommitted;
 
@@ -279,11 +285,20 @@ namespace Test_Form
             {
                 if (!EnsurePortConnected()) return;
                 f6((byte)BRIDGE.STATE, (ushort)M_STATE.STOP);
+                b_select.Enabled = true;
+                Conf_Boards.Enabled = true;
+                rbSum0.Enabled = true;
+                if (sum0_is_used) rbSum0.Enabled = true;
+                if (sum1_is_used) rbSum1.Enabled = true;
             };
             rbStart.Click += (_, _) =>
             {
                 if (!EnsurePortConnected()) { rbStop.Checked = true; return; }
                 f6((byte)BRIDGE.STATE, (ushort)M_STATE.WORK);
+                b_select.Enabled = false;
+                Conf_Boards.Enabled = false;
+                rbSum0.Enabled = false;
+                rbSum1.Enabled = false;
             };
             
             rbStart.CheckedChanged += (_, _) => UpdateStateColors();
@@ -293,25 +308,26 @@ namespace Test_Form
 
         void UpdateStateColors()
         {
-            lblStart.ForeColor = rbStart.Checked ? Color.DarkGreen : SystemColors.ControlDarkDark;
+            lblStart.ForeColor = rbStart.Checked ? Color.DarkGreen : Color.Black;
             lblStart.Font = new Font(fontPanel_2, rbStart.Checked ? FontStyle.Bold : FontStyle.Regular);
 
-            lblStop.ForeColor = rbStop.Checked ? Color.DarkRed : SystemColors.ControlDarkDark;
+            lblStop.ForeColor = rbStop.Checked ? Color.DarkRed : Color.Black;
             lblStop.Font = new Font(fontPanel_2, rbStop.Checked ? FontStyle.Bold : FontStyle.Regular);
         }
 
         void UpdateSumColors()
-        {
-            SetCaptionStyle(lblSum0, rbSum0.Checked);
-            SetCaptionStyle(lblSum1, rbSum1.Checked);
-            SetCaptionStyle(lblFors, chkFors.Checked);
+        {           
+            lblSum0.ForeColor = rbSum0.Checked ? Color.DarkGreen : Color.Black;
+            lblSum0.Font = new Font(fontPanel_2, rbSum0.Checked ? FontStyle.Bold : FontStyle.Regular);           
+            
+            lblSum1.ForeColor = rbSum1.Checked ? Color.DarkGreen : Color.Black;                      
+            lblSum1.ForeColor = rbSum1.Enabled ? lblSum1.ForeColor : Color.DimGray;
+            lblSum1.Font = new Font(fontPanel_2, rbSum1.Checked ? FontStyle.Bold : FontStyle.Regular);
+            
+            lblFors.ForeColor = chkFors ? Color.DarkGreen : Color.DimGray;
+            lblFors.Font = new Font(fontPanel_2, chkFors ? FontStyle.Bold : FontStyle.Regular);           
         }
-        void SetCaptionStyle(Label lbl, bool active)
-        {
-            lbl.ForeColor = active ? Color.DarkGreen : SystemColors.ControlDarkDark;
-            lbl.Font = new Font(fontPanel_2, active ? FontStyle.Bold : FontStyle.Regular);
-        }
-
+        
         private void Conf_Boards_SelectionChangeCommitted(object? sender, EventArgs e)
         {
             if (!EnsurePortConnected()) 
@@ -328,7 +344,7 @@ namespace Test_Form
             if (idx < 0) return;
 
             string[] p = rows[idx];
-            bool is2Sum = p[1] == "2SUM";
+            bool is2Sum = p[(int)Boards.sum] == "2SUM";
             
             lblSum0.Visible = !is2Sum;
             rbSum0.Visible = !is2Sum;
@@ -336,27 +352,24 @@ namespace Test_Form
             rbSum1.Visible = !is2Sum;
             lbl2Sum.Visible = is2Sum;
 
-            switch (p[(int)(BRIDGE.SUM) + 1])
+            switch (p[(int)Boards.sum])
             {
                 case "ASK":
                     rbSum0.Enabled = true;
                     rbSum1.Enabled = true;
                     rbSum0.Checked = true;
                     datp[(int)(BRIDGE.SUM) + 1] = (byte)SUM.SUM0;
+                    sum0_is_used = true;
+                    sum1_is_used = true;
                     break;
 
                 case "SUM0":
-                    rbSum0.Enabled = false;
+                    rbSum0.Enabled = true;
                     rbSum1.Enabled = false;
                     rbSum0.Checked = true;
                     datp[(int)(BRIDGE.SUM) + 1] = (byte)SUM.SUM0;
-                    break;
-
-                case "SUM1":
-                    rbSum0.Enabled = false;
-                    rbSum1.Enabled = false;
-                    rbSum1.Checked = true;
-                    datp[(int)(BRIDGE.SUM) + 1] = (byte)SUM.SUM1;
+                    sum0_is_used = true;
+                    sum1_is_used = false;
                     break;
 
                 case "2SUM":
@@ -365,14 +378,21 @@ namespace Test_Form
                     rbSum0.Checked = false;
                     rbSum1.Checked = false;
                     datp[(int)(BRIDGE.SUM) + 1] = (byte)SUM._2SUM;
+                    sum0_is_used = false;
+                    sum1_is_used = false;
                     break;
             }
-            chkFors.Checked = p[(int)BRIDGE.FORS + 1] == "WITH_FORS";
+            chkFors = p[(int)Boards.fors] == "WITH_FORS";
             datp[(int)BRIDGE.FORS + 2] = (byte)FORS.NO_FORS;
-            if (chkFors.Checked) datp[(int)BRIDGE.FORS + 2] = (byte)FORS.WITH_FORS;
+            lblFors.Text = "No FORS";
+            if (chkFors)
+            { 
+                datp[(int)BRIDGE.FORS + 2] = (byte)FORS.WITH_FORS;
+                lblFors.Text = "SUM1->FORS";
+            }
             UpdateSumColors();
 
-            string[] pwm = p[(int)BRIDGE.PWM + 1].Split('_');
+            string[] pwm = p[(int)Boards.pwm].Split('_');
             valPwmWidth.Text = pwm[0];
             valPwmPause.Text = pwm[1];
             valCtrlDuration.Text = pwm[2];
@@ -385,7 +405,7 @@ namespace Test_Form
                  _  => "U1...U6 - standard"
             } : "U1...U6 - standard";
 
-            switch (p[(int)(BRIDGE.PWM) + 1])
+            switch (p[(int)(int)Boards.pwm])
             {
                 case "10_10_333":
                     datp[(int)BRIDGE.PWM + 3] = (byte)M_PWM._10_10_333;
@@ -399,11 +419,11 @@ namespace Test_Form
                 case "25_75_3222":
                     datp[(int)BRIDGE.PWM + 3] = (byte)M_PWM._25_75_3222;
                     break;
-                case "25_75_0_3":
-                    datp[(int)BRIDGE.PWM + 3] = (byte)M_PWM._25_75_0_3;
-                    break;
                 case "25_50_500_2":
                     datp[(int)BRIDGE.PWM + 3] = (byte)M_PWM._25_50_500_2;
+                    break;
+                case "25_75_0_3":
+                    datp[(int)BRIDGE.PWM + 3] = (byte)M_PWM._25_75_0_3;
                     break;
             }
 
