@@ -25,7 +25,7 @@ namespace Test_Form
         bool chkFors = false;
         Label lblPwmWidth, lblPwmPause, lblCtrlDuration;
         Label valPwmWidth, valPwmPause, valCtrlDuration;
-        Label lbl2Sum;      
+        Label lbl2Sum;
         Label lblPulseMode;
         Label lblStart, lblStop;
         RadioButton rbStart, rbStop;
@@ -41,6 +41,7 @@ namespace Test_Form
         public Form1()
         {
             InitializeComponent();
+            this.FormClosing += Form1_FormClosing;
 
             Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
             monoFont = new PrivateFontCollection();
@@ -120,14 +121,14 @@ namespace Test_Form
             int y = panel1.Bottom + sep;
 
             lblSum0 = new Label { Text = "SUM0", Font = fontPanel_2, AutoSize = true };
-            lblSum0.Location = new Point(x, y);            
+            lblSum0.Location = new Point(x, y);
             Controls.Add(lblSum0);
 
             rbSum0 = new RadioButton { Text = "", AutoSize = true, Checked = true };
             rbSum0.Location = new Point(lblSum0.Right + 4, y + (lblSum0.PreferredHeight - rbSum0.PreferredSize.Height) / 2);
             rbSum0.Click += (_, _) =>
             {
-                if (!EnsurePortConnected()) return;              
+                if (!EnsurePortConnected()) return;
                 f6((byte)BRIDGE.SUM, (ushort)SUM.SUM0);
             };
             rbSum0.CheckedChanged += (_, _) => UpdateSumColors();
@@ -165,7 +166,7 @@ namespace Test_Form
 
             x = rbSum1.Right + (2 * sep);
 
-            lblFors = new Label { Text = "No FORS", Font = fontPanel_2, AutoSize = true, ForeColor = Color.DimGray };            
+            lblFors = new Label { Text = "No FORS", Font = fontPanel_2, AutoSize = true, ForeColor = Color.DimGray };
             lblFors.Location = new Point(x, y);
             Controls.Add(lblFors);
 
@@ -173,7 +174,7 @@ namespace Test_Form
             //chkFors.Location = new Point(lblFors.Right + 4, y + (lblFors.PreferredHeight - chkFors.PreferredSize.Height) / 2);
             //Controls.Add(chkFors);
 
-            string[] pwmCaptions = {"PWM Puls width","PWM Puls pause","CP duration"};
+            string[] pwmCaptions = { "PWM Puls width", "PWM Puls pause", "CP duration" };
             Label[] pwmLabels = new Label[pwmCaptions.Length];
             Label[] pwmValues = new Label[pwmCaptions.Length];
 
@@ -181,6 +182,9 @@ namespace Test_Form
             int rowY = lblSum0.Bottom + sep;
             int valX = colX + TextRenderer.MeasureText("PWM Puls width", fontPanel_2).Width + sep;
             Size valSize = TextRenderer.MeasureText("12345678", fontPanel_2);
+
+            System.Diagnostics.Debug.WriteLine($"[MY] valSize.Height = {valSize.Height}");
+            System.Diagnostics.Debug.WriteLine($"[MY] sep = {sep}");
 
             for (int i = 0; i < pwmCaptions.Length; i++)
             {
@@ -222,7 +226,7 @@ namespace Test_Form
             };
             Conf_Boards.Location = new Point(b_select.Location.X + b_select.Width + sep,
                 (panel1.Height - Conf_Boards.Height) / 2);
-            
+
             panel1.Controls.Add(Conf_Boards);
 
             var asm = typeof(Form1).Assembly;
@@ -232,7 +236,7 @@ namespace Test_Form
                 ?? throw new InvalidOperationException($"Не удалось открыть ресурс {resName}.");
 
             using var reader = new StreamReader(stream);
-          
+
             string text = reader.ReadToEnd();
 
             string[] lines = text.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
@@ -257,7 +261,7 @@ namespace Test_Form
             {
                 BackColor = Color.Gainsboro,
                 Location = new Point(0, lblPulseMode.Bottom + (2 * sep)),
-                Size = new Size(ClientSize.Width, 40)              
+                Size = new Size(ClientSize.Width, 40)
             };
             Controls.Add(pnlState);
             lblStart = new Label { Text = "START", Font = fontPanel_2, AutoSize = true };
@@ -268,7 +272,7 @@ namespace Test_Form
             rbStart = new RadioButton { Text = "", AutoSize = true };
             rbStart.Location = new Point(
                 lblStart.Right + 4, (pnlState.Height - rbStart.PreferredSize.Height) / 2);
- 
+
             pnlState.Controls.Add(rbStart);
 
             lblStop = new Label { Text = "STOP", Font = fontPanel_2, AutoSize = true };
@@ -280,7 +284,7 @@ namespace Test_Form
             rbStop.Location = new Point(
                 lblStop.Right + 4, (pnlState.Height - rbStop.PreferredSize.Height) / 2);
             pnlState.Controls.Add(rbStop);
-            
+
             rbStop.Click += (_, _) =>
             {
                 if (!EnsurePortConnected()) return;
@@ -300,10 +304,10 @@ namespace Test_Form
                 rbSum0.Enabled = false;
                 rbSum1.Enabled = false;
             };
-            
+
             rbStart.CheckedChanged += (_, _) => UpdateStateColors();
             rbStop.CheckedChanged += (_, _) => UpdateStateColors();
-            UpdateStateColors();           
+            UpdateStateColors();
         }
 
         void UpdateStateColors()
@@ -316,26 +320,26 @@ namespace Test_Form
         }
 
         void UpdateSumColors()
-        {           
+        {
             lblSum0.ForeColor = rbSum0.Checked ? Color.DarkGreen : Color.Black;
-            lblSum0.Font = new Font(fontPanel_2, rbSum0.Checked ? FontStyle.Bold : FontStyle.Regular);           
-            
-            lblSum1.ForeColor = rbSum1.Checked ? Color.DarkGreen : Color.Black;                      
+            lblSum0.Font = new Font(fontPanel_2, rbSum0.Checked ? FontStyle.Bold : FontStyle.Regular);
+
+            lblSum1.ForeColor = rbSum1.Checked ? Color.DarkGreen : Color.Black;
             lblSum1.ForeColor = rbSum1.Enabled ? lblSum1.ForeColor : Color.DimGray;
             lblSum1.Font = new Font(fontPanel_2, rbSum1.Checked ? FontStyle.Bold : FontStyle.Regular);
-            
+
             lblFors.ForeColor = chkFors ? Color.DarkGreen : Color.DimGray;
-            lblFors.Font = new Font(fontPanel_2, chkFors ? FontStyle.Bold : FontStyle.Regular);           
+            lblFors.Font = new Font(fontPanel_2, chkFors ? FontStyle.Bold : FontStyle.Regular);
         }
-        
+
         private void Conf_Boards_SelectionChangeCommitted(object? sender, EventArgs e)
         {
-            if (!EnsurePortConnected()) 
+            if (!EnsurePortConnected())
             {
                 Conf_Boards.SelectedIndex = -1;
                 Conf_Boards.Text = string.Empty;
                 emp.Focus();
-                return; 
+                return;
             }
 
             byte[] datp = new byte[6];
@@ -345,7 +349,7 @@ namespace Test_Form
 
             string[] p = rows[idx];
             bool is2Sum = p[(int)Boards.sum] == "2SUM";
-            
+
             lblSum0.Visible = !is2Sum;
             rbSum0.Visible = !is2Sum;
             lblSum1.Visible = !is2Sum;
@@ -386,7 +390,7 @@ namespace Test_Form
             datp[(int)BRIDGE.FORS + 2] = (byte)FORS.NO_FORS;
             lblFors.Text = "No FORS";
             if (chkFors)
-            { 
+            {
                 datp[(int)BRIDGE.FORS + 2] = (byte)FORS.WITH_FORS;
                 lblFors.Text = "SUM1->FORS";
             }
@@ -402,7 +406,7 @@ namespace Test_Form
             {
                 "3" => "U1, U2, U4 - continuous",
                 "2" => "U1, U4 - in parallel",
-                 _  => "U1...U6 - standard"
+                _ => "U1...U6 - standard"
             } : "U1...U6 - standard";
 
             switch (p[(int)(int)Boards.pwm])
@@ -428,15 +432,15 @@ namespace Test_Form
             }
 
             emp.Focus();
-  
-            datp[(int)BRIDGE.SUM  + 0] = 0; 
-            datp[(int)BRIDGE.FORS + 1] = 0; 
-            datp[(int)BRIDGE.PWM  + 2] = 0; 
+
+            datp[(int)BRIDGE.SUM + 0] = 0;
+            datp[(int)BRIDGE.FORS + 1] = 0;
+            datp[(int)BRIDGE.PWM + 2] = 0;
             f16(0, datp);
-            
+
         }
         public void f6(byte start, ushort value)
-        {            
+        {
             byte[] tcs = new byte[8];
 
             tcs[0] = 0x01;
@@ -451,10 +455,10 @@ namespace Test_Form
             tcs[7] = (byte)(csrc >> 8);     // CRC Hi
 
             port.Write(tcs, 0, tcs.Length);
- 
+
         }
         public void f16(byte start, byte[] dat)
-        {           
+        {
             byte[] tcs = new byte[7 + dat.Length + 2];
 
             tcs[0] = 0x01; tcs[1] = 0x10;
@@ -464,26 +468,30 @@ namespace Test_Form
             for (short n = 0; n < dat.Length; n++) tcs[7 + n] = dat[n];
             ushort csrc = CRC16(tcs, tcs.Length - 2);
             tcs[tcs.Length - 2] = (byte)csrc;
-            tcs[tcs.Length - 1] = (byte)(csrc >> 8);  
-            
+            tcs[tcs.Length - 1] = (byte)(csrc >> 8);
+
             port.Write(tcs, 0, tcs.Length);
         }
 
         public void ShowMsg(string text)
         {
-            using Form f = new Form { 
-                Size = new Size(200, 90), 
-                StartPosition = FormStartPosition.Manual, 
-                Location = new Point(this.Left + 2 * sep, this.Top + 2 * sep), 
+            using Form f = new Form
+            {
+                Size = new Size(200, 90),
+                StartPosition = FormStartPosition.Manual,
+                Location = new Point(this.Left + 2 * sep, this.Top + 2 * sep),
                 FormBorderStyle = FormBorderStyle.FixedDialog,
                 Text = "COM Port",
-                MinimizeBox = false, 
-                MaximizeBox = false };
-            f.Controls.Add(new Label { 
+                MinimizeBox = false,
+                MaximizeBox = false
+            };
+            f.Controls.Add(new Label
+            {
                 Text = text,
                 Font = fontPanel_1,
-                Dock = DockStyle.Fill, 
-                TextAlign = ContentAlignment.MiddleCenter });
+                Dock = DockStyle.Fill,
+                TextAlign = ContentAlignment.MiddleCenter
+            });
             f.ShowDialog(this);
         }
 
@@ -543,7 +551,46 @@ namespace Test_Form
 
             emp.Focus();
         }
+
         private void b_select_Click(object? sender, EventArgs e)
+        {
+            List<string> NamesCOM = new List<string>();
+            try
+            {
+                // using освободит ресурсы WMI после поиска, а LIKE '%(COM%' ускорит поиск в разы
+                using ManagementObjectSearcher searcher =
+                    new ManagementObjectSearcher("root\\CIMV2",
+                    "SELECT Caption FROM Win32_PnPEntity WHERE Caption LIKE '%(COM%'");
+
+                foreach (ManagementObject qs in searcher.Get())
+                {
+                    // Проверяем на null и сразу приводим к не-nullable строке caption
+                    if (qs["Caption"]?.ToString() is string caption && caption.Contains("(COM"))
+                    {
+                        NamesCOM.Add(caption);
+                    }
+                }
+
+                comboCOM.Items.Clear();                
+                comboCOM.Items.AddRange(NamesCOM.ToArray());
+
+                if (comboCOM.Items.Count > 0)
+                {
+                    comboCOM.Enabled = true;
+                    comboCOM.Visible = true;
+                    comboCOM.SelectedIndex = 0;
+                    comboCOM.DroppedDown = true;
+                    comboCOM.Focus();
+                    comboCOM.Update();
+                }
+            }
+            catch (ManagementException me)
+            {
+                MessageBox.Show(me.Message);
+            }
+        }
+
+        /*private void b_select_Click(object? sender, EventArgs e)
         {
             List<String> NamesCOM = new List<String>();
             try
@@ -578,8 +625,27 @@ namespace Test_Form
                 }
             }
             catch (ManagementException me) { MessageBox.Show(me.Message); }
+        }*/
+        private void Form1_FormClosing(object? sender, FormClosingEventArgs e)
+        {
+            if (port is { IsOpen: true })
+            {
+                try
+                {
+                    f6((byte)BRIDGE.STATE, (ushort)M_STATE.STOP);
+                    // Даем время буферу драйвера физически отправить 8 байт                     
+                    Thread.Sleep(50);
+                    port.Close();
+                }
+                catch (Exception)
+                {
+                    // Игнорируем ошибки (например, если USB-UART переходник уже выдернули)
+                }
+                finally
+                {
+                    port.Dispose();
+                }
+            }
         }
-
-
     }
 }
