@@ -181,7 +181,7 @@ namespace Test_Form
             int colX = lblSum0.Left;
             int rowY = lblSum0.Bottom + sep;
             int valX = colX + TextRenderer.MeasureText("PWM Puls width", fontPanel_2).Width + sep;
-            Size valSize = TextRenderer.MeasureText("12345678", fontPanel_2);
+            Size valSize = TextRenderer.MeasureText("12345", fontPanel_2);
 
             System.Diagnostics.Debug.WriteLine($"[MY] valSize.Height = {valSize.Height}");
             System.Diagnostics.Debug.WriteLine($"[MY] sep = {sep}");
@@ -224,7 +224,7 @@ namespace Test_Form
                 Font = fontPanel_2,
                 Width = TextRenderer.MeasureText("1234567890123456789", fontPanel_2).Width
             };
-            Conf_Boards.Location = new Point(b_select.Location.X + b_select.Width + sep,
+            Conf_Boards.Location = new Point(b_select.Location.X + b_select.Width + 2*sep,
                 (panel1.Height - Conf_Boards.Height) / 2);
 
             panel1.Controls.Add(Conf_Boards);
@@ -248,6 +248,15 @@ namespace Test_Form
                 Conf_Boards.Items.Add(p[(int)Boards.name]);
             }
             Conf_Boards.SelectionChangeCommitted += Conf_Boards_SelectionChangeCommitted;
+
+            PictureBox pb = new PictureBox
+            {
+                Image = Properties.Resources.g5,
+                Location = new Point(valPwmWidth.Location.X + valPwmWidth.Width - 8, valPwmWidth.Location.Y + 8), 
+                SizeMode = PictureBoxSizeMode.AutoSize 
+            };
+            this.Controls.Add(pb);
+
 
             lblPulseMode = new Label
             {

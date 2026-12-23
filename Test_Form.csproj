@@ -12,11 +12,13 @@
   <ItemGroup>
     <None Remove="Boards.txt" />
     <None Remove="consola.ttf" />
+    <None Remove="g5.png" />
   </ItemGroup>
 
   <ItemGroup>
     <EmbeddedResource Include="Boards.txt" />
     <EmbeddedResource Include="consola.ttf" />
+    <EmbeddedResource Include="g5.png" />
   </ItemGroup>
 
   <ItemGroup>

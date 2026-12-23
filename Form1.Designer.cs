@@ -34,7 +34,7 @@
             // 
             AutoScaleDimensions = new SizeF(8F, 16F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(315, 236);           
+            ClientSize = new Size(320, 236);           
             Name = "Form1";
             Text = "Pulses test";
             ResumeLayout(false);
