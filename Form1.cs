@@ -224,7 +224,7 @@ namespace Test_Form
                 Font = fontPanel_2,
                 Width = TextRenderer.MeasureText("1234567890123456789", fontPanel_2).Width
             };
-            Conf_Boards.Location = new Point(b_select.Location.X + b_select.Width + 2*sep,
+            Conf_Boards.Location = new Point(b_select.Location.X + b_select.Width + 3*sep,
                 (panel1.Height - Conf_Boards.Height) / 2);
 
             panel1.Controls.Add(Conf_Boards);
@@ -252,7 +252,7 @@ namespace Test_Form
             PictureBox pb = new PictureBox
             {
                 Image = Properties.Resources.g5,
-                Location = new Point(valPwmWidth.Location.X + valPwmWidth.Width - 8, valPwmWidth.Location.Y + 8), 
+                Location = new Point(valPwmWidth.Location.X + valPwmWidth.Width - 4, valPwmWidth.Location.Y + 8), 
                 SizeMode = PictureBoxSizeMode.AutoSize 
             };
             this.Controls.Add(pb);
@@ -317,6 +317,8 @@ namespace Test_Form
             rbStart.CheckedChanged += (_, _) => UpdateStateColors();
             rbStop.CheckedChanged += (_, _) => UpdateStateColors();
             UpdateStateColors();
+
+            this.ClientSize = new Size(328, 236);
         }
 
         void UpdateStateColors()
@@ -401,7 +403,7 @@ namespace Test_Form
             if (chkFors)
             {
                 datp[(int)BRIDGE.FORS + 2] = (byte)FORS.WITH_FORS;
-                lblFors.Text = "SUM1->FORS";
+                lblFors.Text = "SUM1->FORS 1-0-1";
             }
             UpdateSumColors();
 

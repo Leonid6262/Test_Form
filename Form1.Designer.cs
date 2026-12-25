@@ -32,14 +32,23 @@
             // 
             // Form1
             // 
-            AutoScaleDimensions = new SizeF(8F, 16F);
-            AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(320, 236);           
+            AutoScaleMode = AutoScaleMode.None; // Полностью отключаем пересчет координат
+            FormBorderStyle = FormBorderStyle.FixedSingle; // Сначала задаем рамку Aero/Win11
+            MaximizeBox = false;
+            ClientSize = new Size(328, 236);
             Name = "Form1";
             Text = "Pulses test";
             ResumeLayout(false);
-            FormBorderStyle = FormBorderStyle.FixedSingle;
-            MaximizeBox = false;
+
+
+            //AutoScaleDimensions = new SizeF(8F, 16F);
+            //AutoScaleMode = AutoScaleMode.Font;
+            //ClientSize = new Size(328, 236);           
+            //Name = "Form1";
+            //Text = "Pulses test";
+            //ResumeLayout(false);
+            //FormBorderStyle = FormBorderStyle.FixedSingle;
+            //MaximizeBox = false;
         }
 
         #endregion
